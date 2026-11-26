@@ -2,6 +2,8 @@
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/binding/GameStatsManager.hpp>
 #include <Geode/binding/LevelBrowserLayer.hpp>
+#include <Geode/cocos/layers_scenes_transitions_nodes/CCTransition.h>
+#include <Geode/cocos/shaders/CCShaderCache.h>
 #include <Geode/loader/Mod.hpp>
 #include <Geode/utils/StringMap.hpp>
 #include <jasmine/search.hpp>

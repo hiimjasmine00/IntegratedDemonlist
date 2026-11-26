@@ -42,6 +42,6 @@ protected:
     void onFirst(cocos2d::CCObject*);
     void onLast(cocos2d::CCObject*);
     void showLoading();
-    void populateList(const std::string& query);
+    void populateList(std::string query);
     void setIDPopupClosed(SetIDPopup*, int) override;
 };

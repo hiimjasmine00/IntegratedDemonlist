@@ -52,9 +52,9 @@ protected:
     void onFirst(cocos2d::CCObject*);
     void onLast(cocos2d::CCObject*);
     void showLoading();
-    void populateList(const std::string& query);
+    void populateList(std::string query);
     void loadLevelsFinished(cocos2d::CCArray* levels, const char* key, int) override;
     void loadLevelsFailed(const char* key, int) override;
-    void setupPageInfo(gd::string, const char*) override;
+    void setupPageInfo(std::string, const char*) override;
     void setIDPopupClosed(SetIDPopup*, int) override;
 };

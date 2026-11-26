@@ -7,6 +7,7 @@
 #include <Geode/binding/InfoAlertButton.hpp>
 #include <Geode/binding/LoadingCircle.hpp>
 #include <Geode/binding/SetIDPopup.hpp>
+#include <Geode/cocos/textures/CCTextureCache.h>
 #include <Geode/loader/Mod.hpp>
 #include <Geode/utils/random.hpp>
 #include <jasmine/search.hpp>
@@ -99,10 +100,9 @@ bool IDListLayer::init() {
 
     m_searchBar = TextInput::create(310.0f, "Search Demons...");
     m_searchBar->setPosition({ 165.0f, 15.0f });
-    m_searchBar->setTextAlign(TextInputAlign::Left);
-    auto inputNode = m_searchBar->getInputNode();
-    inputNode->setLabelPlaceholderScale(0.4f);
-    inputNode->setMaxLabelScale(0.4f);
+    m_searchBar->setAlignment(Label::Alignment::Left);
+    m_searchBar->setPlaceholderScale(0.4f);
+    m_searchBar->setFontScale(0.4f);
     auto bgSprite = m_searchBar->getBGSprite();
     bgSprite->setContentSize({ 620.0f, 40.0f });
     bgSprite->setScale(0.5f);
@@ -135,7 +135,7 @@ bool IDListLayer::init() {
     menu->addChild(m_rightButton);
 
     m_infoButton = InfoAlertButton::create(pemonlistEnabled ? "Pemonlist" : "All Rated Extreme Demons List",
-        pemonlistEnabled ? gd::string(pemonlistInfo.data(), pemonlistInfo.size()) : gd::string(aredlInfo.data(), aredlInfo.size()), 1.0f);
+        pemonlistEnabled ? std::string(pemonlistInfo) : std::string(aredlInfo), 1.0f);
     m_infoButton->setPosition({ 30.0f, 30.0f });
     m_infoButton->setID("info-button");
     menu->addChild(m_infoButton, 2);
@@ -263,13 +263,13 @@ void IDListLayer::onNextPage(CCObject* sender) {
 void IDListLayer::onRefresh(CCObject* sender) {
     showLoading();
     if (pemonlistEnabled) {
-        IntegratedDemonlist::loadPemonlist(m_pemonlistListener, [this] {
-            populateList(m_query);
+        IntegratedDemonlist::loadPemonlist(m_pemonlistListener, [this, query = m_query] {
+            populateList(std::move(query));
         }, m_pemonlistFailure);
     }
     else {
-        IntegratedDemonlist::loadAREDL(m_aredlListener, [this] {
-            populateList(m_query);
+        IntegratedDemonlist::loadAREDL(m_aredlListener, [this, query = m_query] {
+            populateList(std::move(query));
         }, m_aredlFailure);
     }
 }
@@ -285,7 +285,7 @@ void IDListLayer::onStar(CCObject* sender) {
         listTitle->limitLabelWidth(280.0f, 0.8f, 0.0f);
     }
     m_infoButton->m_title = "All Rated Extreme Demons List";
-    m_infoButton->m_description = gd::string(aredlInfo.data(), aredlInfo.size());
+    m_infoButton->m_description = aredlInfo;
     m_fullSearchResults.clear();
     if (IntegratedDemonlist::aredlLoaded) {
         page(0);
@@ -308,7 +308,7 @@ void IDListLayer::onMoon(CCObject* sender) {
         listTitle->limitLabelWidth(280.0f, 0.8f, 0.0f);
     }
     m_infoButton->m_title = "Pemonlist";
-    m_infoButton->m_description = gd::string(pemonlistInfo.data(), pemonlistInfo.size());
+    m_infoButton->m_description = pemonlistInfo;
     m_fullSearchResults.clear();
     if (IntegratedDemonlist::pemonlistLoaded) {
         page(0);
@@ -352,7 +352,7 @@ void IDListLayer::showLoading() {
     m_randomButton->setVisible(false);
 }
 
-void IDListLayer::populateList(const std::string& query) {
+void IDListLayer::populateList(std::string query) {
     m_fullSearchResults.clear();
     auto searchSprite = static_cast<CCSprite*>(m_searchButton->getNormalImage());
     if (query.empty()) {
@@ -371,7 +371,7 @@ void IDListLayer::populateList(const std::string& query) {
         searchSprite->setDisplayFrame(CCSpriteFrame::createWithTexture(texture, { { 0.0f, 0.0f }, texture->getContentSize() }));
     }
 
-    m_query = query;
+    m_query = std::move(query);
 
     if (m_fullSearchResults.empty()) {
         loadLevelsFinished(CCArray::create(), "", 0);
@@ -427,26 +427,26 @@ void IDListLayer::loadLevelsFailed(const char*, int) {
     FLAlertLayer::create("Load Failed", "Failed to load levels. Please try again later.", "OK")->show();
 }
 
-void IDListLayer::setupPageInfo(gd::string, const char*) {
+void IDListLayer::setupPageInfo(std::string, const char*) {
     m_countLabel->setString(fmt::format("{} to {} of {}", m_page * 10 + 1,
         std::min<int>(m_fullSearchResults.size(), (m_page + 1) * 10), m_fullSearchResults.size()).c_str());
     m_countLabel->limitLabelWidth(100.0f, 0.6f, 0.0f);
 }
 
 void IDListLayer::onSearch(CCObject* sender) {
-    auto query = m_searchBar->getString();
+    auto& query = m_searchBar->getString();
     if (m_query != query) {
         showLoading();
         if (pemonlistEnabled) {
-            IntegratedDemonlist::loadPemonlist(m_pemonlistListener, [this, query] {
+            IntegratedDemonlist::loadPemonlist(m_pemonlistListener, [this, query = query] {
                 m_page = 0;
-                populateList(query);
+                populateList(std::move(query));
             }, m_pemonlistFailure);
         }
         else {
-            IntegratedDemonlist::loadAREDL(m_aredlListener, [this, query] {
+            IntegratedDemonlist::loadAREDL(m_aredlListener, [this, query = query] {
                 m_page = 0;
-                populateList(query);
+                populateList(std::move(query));
             }, m_aredlFailure);
         }
     }

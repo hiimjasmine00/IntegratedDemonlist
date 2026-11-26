@@ -5,6 +5,8 @@
 #include <Geode/binding/InfoAlertButton.hpp>
 #include <Geode/binding/LoadingCircle.hpp>
 #include <Geode/binding/SetIDPopup.hpp>
+#include <Geode/cocos/shaders/CCShaderCache.h>
+#include <Geode/cocos/textures/CCTextureCache.h>
 #include <Geode/loader/Mod.hpp>
 #include <Geode/ui/ListView.hpp>
 #include <Geode/utils/random.hpp>
@@ -92,10 +94,9 @@ bool IDPackLayer::init() {
 
     m_searchBar = TextInput::create(413.3f, "Search Packs...");
     m_searchBar->setPosition({ 165.0f, 15.0f });
-    m_searchBar->setTextAlign(TextInputAlign::Left);
-    auto inputNode = m_searchBar->getInputNode();
-    inputNode->setLabelPlaceholderScale(0.53f);
-    inputNode->setMaxLabelScale(0.53f);
+    m_searchBar->setAlignment(Label::Alignment::Left);
+    m_searchBar->setPlaceholderScale(0.53f);
+    m_searchBar->setFontScale(0.53f);
     m_searchBar->setScale(0.75f);
     m_searchBar->setID("search-bar");
     m_searchBarMenu->addChild(m_searchBar);
@@ -125,7 +126,7 @@ bool IDPackLayer::init() {
     m_rightButton->setID("next-page-button");
     menu->addChild(m_rightButton);
 
-    auto infoButton = InfoAlertButton::create("AREDL Packs", gd::string(aredlPackInfo.data(), aredlPackInfo.size()), 1.0f);
+    auto infoButton = InfoAlertButton::create("AREDL Packs", std::string(aredlPackInfo), 1.0f);
     infoButton->setPosition({ 30.0f, 30.0f });
     infoButton->setID("info-button");
     menu->addChild(infoButton, 2);
@@ -250,8 +251,8 @@ void IDPackLayer::onNextPage(CCObject* sender) {
 
 void IDPackLayer::onRefresh(CCObject* sender) {
     showLoading();
-    IntegratedDemonlist::loadAREDLPacks(m_aredlListener, [this] {
-        populateList(m_query);
+    IntegratedDemonlist::loadAREDLPacks(m_aredlListener, [this, query = m_query] {
+        populateList(std::move(query));
     }, m_aredlFailure);
 }
 
@@ -287,7 +288,7 @@ void IDPackLayer::showLoading() {
     m_randomButton->setVisible(false);
 }
 
-void IDPackLayer::populateList(const std::string& query) {
+void IDPackLayer::populateList(std::string query) {
     m_fullSearchResults.clear();
     auto searchSprite = static_cast<CCSprite*>(m_searchButton->getNormalImage());
     if (query.empty()) {
@@ -304,7 +305,7 @@ void IDPackLayer::populateList(const std::string& query) {
         searchSprite->setDisplayFrame(CCSpriteFrame::createWithTexture(texture, { { 0.0f, 0.0f }, texture->getContentSize() }));
     }
 
-    m_query = query;
+    m_query = std::move(query);
 
     if (auto listView = m_list->m_listView) {
         listView->removeFromParent();
@@ -341,12 +342,12 @@ void IDPackLayer::populateList(const std::string& query) {
 }
 
 void IDPackLayer::onSearch(CCObject* sender) {
-    auto query = m_searchBar->getString();
+    auto& query = m_searchBar->getString();
     if (m_query != query) {
         showLoading();
-        IntegratedDemonlist::loadAREDLPacks(m_aredlListener, [this, query] {
+        IntegratedDemonlist::loadAREDLPacks(m_aredlListener, [this, query = query] {
             m_page = 0;
-            populateList(query);
+            populateList(std::move(query));
         }, m_aredlFailure);
     }
 }

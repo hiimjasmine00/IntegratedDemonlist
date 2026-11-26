@@ -1,4 +1,5 @@
-#include <cocos2d.h>
+#include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
+#include <Geode/GeneratedPredeclare.hpp>
 #include <span>
 
 class IDPackCell : public cocos2d::CCLayer {

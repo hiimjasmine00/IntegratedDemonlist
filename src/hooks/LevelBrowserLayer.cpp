@@ -1,5 +1,6 @@
 #include "../classes/IDPackLayer.hpp"
 #include <Geode/binding/GJSearchObject.hpp>
+#include <Geode/cocos/layers_scenes_transitions_nodes/CCTransition.h>
 #include <Geode/modify/LevelBrowserLayer.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 
