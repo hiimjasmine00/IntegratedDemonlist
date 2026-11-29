@@ -1,6 +1,7 @@
 # Integrated Demonlist Changelog
-## v1.7.14 (2026-11-24)
+## v1.7.14 (2026-11-28)
 - Ported to Geometry Dash v2.209 / Geode SDK v6.0.0
+- Temporarily disabled AREDL pack backgrounds due to an unexplained crash while testing
 
 ## v1.7.13 (2026-02-14)
 - Ported to Geometry Dash v2.208 / Geode SDK v5.0.0

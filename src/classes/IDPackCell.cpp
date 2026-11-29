@@ -137,6 +137,7 @@ void IDPackCell::onClick(CCObject* sender) {
 }
 
 void IDPackCell::draw() {
+    #if 0
     if (!m_background) return;
 
     auto shader = m_background->getShaderProgram();
@@ -146,4 +147,5 @@ void IDPackCell::draw() {
     shader->setUniformsForBuiltins();
     shader->setUniformLocationWith1i(shader->getUniformLocationForName("colorMode"), m_colorMode);
     shader->setUniformLocationWith4fv(shader->getUniformLocationForName("colors"), reinterpret_cast<float*>(m_colors.data()), m_colors.size());
+    #endif
 }
