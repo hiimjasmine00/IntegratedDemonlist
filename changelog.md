@@ -1,6 +1,7 @@
 # Integrated Demonlist Changelog
 ## v1.7.14 (2026-11-28)
 - Ported to Geometry Dash v2.209 / Geode SDK v6.0.0
+- Fixed legacy extreme demons appearing in the demonlist ([#17](https://github.com/hiimjasmine00/IntegratedDemonlist/issues/17))
 - Temporarily disabled AREDL pack backgrounds due to an unexplained crash while testing
 
 ## v1.7.13 (2026-02-14)

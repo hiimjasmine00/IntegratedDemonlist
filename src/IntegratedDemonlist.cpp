@@ -19,8 +19,8 @@ void IntegratedDemonlist::loadAREDL(TaskHolder<web::WebResponse>& listener, Func
             aredl.clear();
 
             for (auto& level : jasmine::web::getArray(res)) {
-                auto legacy = level.get<bool>("legacy");
-                if (legacy.isOk() && legacy.unwrap()) continue;
+                auto status = level.get<std::string>("status");
+                if (status.isOk() && status.unwrap() == "Legacy") continue;
 
                 auto id = level.get<int>("level_id");
                 if (!id.isOk()) continue;
